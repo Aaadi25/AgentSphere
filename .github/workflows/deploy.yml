@@ -1,0 +1,38 @@
+# Deploys a given image tag over SSH. Staging deploys automatically after images are published;
+# production uses the "production" GitHub Environment, which must have required reviewers (manual approval gate).
+name: Deploy
+on:
+  workflow_run: { workflows: ["Publish images"], types: [completed], branches: [main] }
+  workflow_dispatch:
+    inputs:
+      environment: { description: "staging or production", required: true, default: staging, type: choice, options: [staging, production] }
+      image_tag: { description: "Image tag (commit SHA). For rollback pass a previous SHA.", required: true }
+permissions: { contents: read }
+jobs:
+  staging:
+    if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' || inputs.environment == 'staging' }}
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ssh-deploy
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          user: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          tag: ${{ inputs.image_tag || github.event.workflow_run.head_sha }}
+          url: ${{ vars.APP_URL }}
+  production:
+    needs: [staging]
+    if: ${{ always() && (inputs.environment == 'production' || (github.event_name == 'workflow_run' && needs.staging.result == 'success')) }}
+    runs-on: ubuntu-latest
+    environment: production        # <- configure "Required reviewers" on this environment in repo settings
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ssh-deploy
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          user: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          tag: ${{ inputs.image_tag || github.event.workflow_run.head_sha }}
+          url: ${{ vars.APP_URL }}

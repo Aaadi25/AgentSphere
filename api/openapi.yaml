@@ -1,0 +1,3186 @@
+openapi: 3.0.3
+info:
+  title: AgentSphere API
+  version: 1.0.0
+  description: >-
+    Multi-tenant project management API. All business routes live under
+    `/api/v1/orgs/{orgId}`. Responses: `{data, meta?}`; errors:
+    `{error:{code,message,details?,requestId}}`. Every response carries
+    `x-request-id`. Pagination: `?page&limit` (max 100). Versioning: URL prefix
+    `/api/v1`; breaking changes will use `/api/v2`.
+
+    AgentSphere: agents, prompt versions, tools, knowledge, retrieval,
+    executions (bounded, approvals), usage, simulated billing. AI provider is a
+    labelled MOCK unless configured.
+servers:
+  - url: http://localhost:4000
+    description: Local
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Liveness probe
+      tags:
+        - Ops
+      responses:
+        "200":
+          description: Process is up
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+      security: []
+  /ready:
+    get:
+      summary: Readiness probe (checks PostgreSQL)
+      tags:
+        - Ops
+      responses:
+        "200":
+          description: Ready
+        "503":
+          description: Dependency unavailable
+      security: []
+  /metrics:
+    get:
+      summary: Prometheus metrics
+      tags:
+        - Ops
+      responses:
+        "200":
+          description: Prometheus text format
+      description: If METRICS_TOKEN is configured, send it as a Bearer token.
+      security: []
+  /api/v1/auth/signup:
+    post:
+      summary: Create an account and a new organization (caller becomes owner)
+      tags:
+        - Auth
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/AuthResult"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "409":
+          description: EMAIL_TAKEN
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignupRequest"
+            example:
+              email: ada@example.com
+              password: correct-horse-battery
+              name: Ada
+              orgName: Acme
+      security: []
+  /api/v1/auth/login:
+    post:
+      summary: Log in
+      tags:
+        - Auth
+      responses:
+        "200":
+          description: Tokens
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/AuthResult"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      description: "Wrong password and unknown email return the same error. Rate
+        limit: 20 requests/minute per IP on auth endpoints."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      security: []
+  /api/v1/auth/refresh:
+    post:
+      summary: Rotate a refresh token
+      tags:
+        - Auth
+      responses:
+        "200":
+          description: New token pair
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Tokens"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          description: Invalid/expired token, or TOKEN_REUSE_DETECTED (the whole token
+            family is revoked)
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      security: []
+  /api/v1/auth/logout:
+    post:
+      summary: Revoke the refresh-token family
+      tags:
+        - Auth
+      responses:
+        "204":
+          description: Logged out
+        "400":
+          $ref: "#/components/responses/ValidationError"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      security: []
+  /api/v1/auth/me:
+    get:
+      summary: Current user, memberships and platform-admin flag
+      tags:
+        - Auth
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Me"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /api/v1/invitations/accept:
+    post:
+      summary: Accept an invitation (signed-in user whose email matches)
+      tags:
+        - Invitations
+      responses:
+        "200":
+          description: Joined
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      orgId:
+                        type: string
+                        format: uuid
+                      role:
+                        $ref: "#/components/schemas/Role"
+        "400":
+          description: INVALID_INVITATION (wrong user, used, revoked or expired)
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - token
+              properties:
+                token:
+                  type: string
+  /api/v1/webhooks/inbound:
+    post:
+      summary: Signed inbound webhook
+      tags:
+        - Integrations
+      responses:
+        "200":
+          description: Duplicate delivery, ignored
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/WebhookAck"
+        "202":
+          description: Accepted
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          description: INVALID_SIGNATURE
+        "404":
+          $ref: "#/components/responses/NotFound"
+      description: 'Headers: `X-WS-Timestamp` (unix seconds, max 5 minutes old) and
+        `X-WS-Signature` = hex HMAC-SHA256(secret, "<timestamp>.<raw body>").
+        Event ids are de-duplicated.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebhookEvent"
+      security: []
+  /api/v1/admin/overview:
+    get:
+      summary: Platform counts (no tenant content)
+      tags:
+        - Admin
+      responses:
+        "200":
+          description: Counts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/admin/organizations:
+    get:
+      summary: List organizations (metadata only)
+      tags:
+        - Admin
+      responses:
+        "200":
+          description: Page
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/limit"
+  /api/v1/admin/users/{id}/active:
+    patch:
+      summary: Enable/disable a user (revokes sessions when disabling)
+      tags:
+        - Admin
+      responses:
+        "204":
+          description: Updated
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - isActive
+              properties:
+                isActive:
+                  type: boolean
+      parameters:
+        - $ref: "#/components/parameters/uuidId"
+  /api/v1/admin/failed-jobs:
+    get:
+      summary: Dead-letter ledger
+      tags:
+        - Admin
+      responses:
+        "200":
+          description: Failed jobs
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/admin/failed-jobs/{id}/replay:
+    post:
+      summary: Replay a failed notification job
+      tags:
+        - Admin
+      responses:
+        "202":
+          description: Re-enqueued
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          description: NOT_REPLAYABLE
+      parameters:
+        - $ref: "#/components/parameters/intId"
+  /api/v1/orgs/{orgId}/projects:
+    get:
+      summary: List projects
+      tags:
+        - Projects
+      responses:
+        "200":
+          description: Page
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Project"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/limit"
+        - name: status
+          in: query
+          schema:
+            enum:
+              - planning
+              - active
+              - on_hold
+              - completed
+              - archived
+    post:
+      summary: Create a project
+      tags:
+        - Projects
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Project"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: PROJECT_KEY_TAKEN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectCreate"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+  /api/v1/orgs/{orgId}/projects/{projectId}:
+    get:
+      summary: Get a project
+      tags:
+        - Projects
+      responses:
+        "200":
+          description: Project
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Project"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/projectId"
+  /api/v1/orgs/{orgId}/projects/{projectId}/milestones:
+    get:
+      summary: List milestones with task counts
+      tags:
+        - Milestones
+      responses:
+        "200":
+          description: Milestones
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Milestone"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/projectId"
+    post:
+      summary: Create a milestone
+      tags:
+        - Milestones
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Milestone"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                dueDate:
+                  type: string
+                  format: date
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/projectId"
+  /api/v1/orgs/{orgId}/milestones/{id}/complete:
+    post:
+      summary: Complete a milestone (all tasks must be done/cancelled)
+      tags:
+        - Milestones
+      responses:
+        "200":
+          description: Completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Milestone"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          description: OPEN_TASKS
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/uuidId"
+  /api/v1/orgs/{orgId}/tasks:
+    get:
+      summary: List/filter tasks
+      tags:
+        - Tasks
+      responses:
+        "200":
+          description: Page
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Task"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/limit"
+        - name: projectId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/TaskStatus"
+        - name: assigneeId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: q
+          in: query
+          schema:
+            type: string
+            maxLength: 100
+    post:
+      summary: Create a task or subtask (parentTaskId)
+      tags:
+        - Tasks
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Task"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          description: INVALID_REFERENCE / INVALID_PARENT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskCreate"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+  /api/v1/orgs/{orgId}/tasks/{taskId}:
+    get:
+      summary: Get a task
+      tags:
+        - Tasks
+      responses:
+        "200":
+          description: Task
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Task"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/taskId"
+    patch:
+      summary: Update a task with optimistic locking
+      tags:
+        - Tasks
+      responses:
+        "200":
+          description: Updated (version incremented)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Task"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/VersionConflict"
+        "422":
+          description: INVALID_TRANSITION
+      description: "`version` is required: send the version you last read. A stale
+        version returns 409 with the current task so the client can merge."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskUpdate"
+            example:
+              version: 3
+              status: in_progress
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/taskId"
+  /api/v1/orgs/{orgId}/tasks/{taskId}/activity:
+    get:
+      summary: Append-only activity timeline
+      tags:
+        - Tasks
+      responses:
+        "200":
+          description: Events
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/taskId"
+  /api/v1/orgs/{orgId}/tasks/{taskId}/comments:
+    get:
+      summary: List comments
+      tags:
+        - Tasks
+      responses:
+        "200":
+          description: Comments
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/taskId"
+    post:
+      summary: Add a comment
+      tags:
+        - Tasks
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - body
+              properties:
+                body:
+                  type: string
+                  maxLength: 10000
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/taskId"
+  /api/v1/orgs/{orgId}/tasks/{taskId}/attachments/upload-url:
+    post:
+      summary: "Step 1: get a presigned upload URL"
+      tags:
+        - Attachments
+      responses:
+        "200":
+          description: Upload instructions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      uploadUrl:
+                        type: string
+                      objectKey:
+                        type: string
+                      method:
+                        example: PUT
+                      expiresIn:
+                        type: integer
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          description: STORAGE_NOT_CONFIGURED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttachmentMeta"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/taskId"
+  /api/v1/orgs/{orgId}/tasks/{taskId}/attachments:
+    get:
+      summary: List attachments
+      tags:
+        - Attachments
+      responses:
+        "200":
+          description: Attachments
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/taskId"
+    post:
+      summary: "Step 2: register an uploaded file"
+      tags:
+        - Attachments
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: ALREADY_REGISTERED
+        "422":
+          description: UPLOAD_NOT_FOUND / SIZE_MISMATCH
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/AttachmentMeta"
+                - type: object
+                  required:
+                    - objectKey
+                  properties:
+                    objectKey:
+                      type: string
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/taskId"
+  /api/v1/orgs/{orgId}/attachments/{id}/download-url:
+    get:
+      summary: Presigned download URL (5 min)
+      tags:
+        - Attachments
+      responses:
+        "200":
+          description: URL
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      url:
+                        type: string
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/uuidId"
+  /api/v1/orgs/{orgId}/attachments/{id}:
+    delete:
+      summary: Delete an attachment (uploader or manager)
+      tags:
+        - Attachments
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/uuidId"
+  /api/v1/orgs/{orgId}/invitations:
+    get:
+      summary: List invitations (owner)
+      tags:
+        - Invitations
+      responses:
+        "200":
+          description: Invitations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+    post:
+      summary: Invite by email (owner). The raw token is returned once.
+      tags:
+        - Invitations
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: ALREADY_MEMBER / INVITE_PENDING
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - role
+              properties:
+                email:
+                  type: string
+                  format: email
+                role:
+                  enum:
+                    - project_manager
+                    - member
+                    - auditor
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+  /api/v1/orgs/{orgId}/invitations/{id}:
+    delete:
+      summary: Revoke a pending invitation
+      tags:
+        - Invitations
+      responses:
+        "204":
+          description: Revoked
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/uuidId"
+  /api/v1/orgs/{orgId}/teams:
+    get:
+      summary: List teams
+      tags:
+        - Teams
+      responses:
+        "200":
+          description: Teams
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+    post:
+      summary: Create a team
+      tags:
+        - Teams
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: TEAM_NAME_TAKEN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+  /api/v1/orgs/{orgId}/teams/{teamId}/members:
+    post:
+      summary: Add a team member
+      tags:
+        - Teams
+      responses:
+        "204":
+          description: Added
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          description: INVALID_REFERENCE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - userId
+              properties:
+                userId:
+                  type: string
+                  format: uuid
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/teamId"
+  /api/v1/orgs/{orgId}/teams/{teamId}/members/{userId}:
+    delete:
+      summary: Remove a team member
+      tags:
+        - Teams
+      responses:
+        "204":
+          description: Removed
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/teamId"
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+  /api/v1/orgs/{orgId}/notifications:
+    get:
+      summary: My notifications
+      tags:
+        - Notifications
+      responses:
+        "200":
+          description: Page
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/limit"
+        - name: unread
+          in: query
+          schema:
+            enum:
+              - "true"
+              - "false"
+  /api/v1/orgs/{orgId}/notifications/{id}/read:
+    post:
+      summary: Mark a notification as read
+      tags:
+        - Notifications
+      responses:
+        "204":
+          description: Marked
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/uuidId"
+  /api/v1/orgs/{orgId}/audit-logs:
+    get:
+      summary: Audit log (owner/auditor)
+      tags:
+        - Audit
+      responses:
+        "200":
+          description: Page
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/limit"
+        - name: action
+          in: query
+          schema:
+            type: string
+        - name: outcome
+          in: query
+          schema:
+            enum:
+              - success
+              - denied
+              - failure
+  /api/v1/orgs/{orgId}/analytics/{report}:
+    get:
+      summary: Analytics from the FastAPI service
+      tags:
+        - Analytics
+      responses:
+        "200":
+          description: Report
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                  meta:
+                    type: object
+                    properties:
+                      tasksAnalyzed:
+                        type: integer
+                      truncated:
+                        type: boolean
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          description: ANALYTICS_UNAVAILABLE (timeout / retries exhausted)
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - name: report
+          in: path
+          required: true
+          schema:
+            enum:
+              - project-health
+              - workload
+              - cycle-time
+              - delivery
+        - name: projectId
+          in: query
+          schema:
+            type: string
+            format: uuid
+  /api/v1/orgs/{orgId}/workflow-rules:
+    get:
+      summary: List workflow rules
+      tags:
+        - Workflow
+      responses:
+        "200":
+          description: Rules
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/WorkflowRule"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+    post:
+      summary: Create a workflow rule
+      tags:
+        - Workflow
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/WorkflowRule"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          description: INVALID_REFERENCE / RULE_LIMIT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkflowRule"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+  /api/v1/orgs/{orgId}/workflow-rules/{id}:
+    patch:
+      summary: Enable/disable a rule
+      tags:
+        - Workflow
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - enabled
+              properties:
+                enabled:
+                  type: boolean
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/uuidId"
+    delete:
+      summary: Delete a rule
+      tags:
+        - Workflow
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - $ref: "#/components/parameters/uuidId"
+  /api/v1/orgs/{orgId}/events:
+    get:
+      summary: Server-Sent Events stream for this organization
+      tags:
+        - Realtime
+      responses:
+        "200":
+          description: "text/event-stream: task.created, task.updated, comment.created,
+            notification.created (own only)"
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+  /api/v1/orgs/{orgId}/calendar.ics:
+    get:
+      summary: iCalendar feed of open tasks with due dates
+      tags:
+        - Integrations
+      responses:
+        "200":
+          description: text/calendar
+          content:
+            text/calendar:
+              schema:
+                type: string
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+        - name: projectId
+          in: query
+          schema:
+            type: string
+            format: uuid
+  /api/v1/orgs/{orgId}/members:
+    get:
+      summary: List members of this organization
+      tags:
+        - Teams
+      parameters:
+        - $ref: "#/components/parameters/orgId"
+      responses:
+        "200":
+          description: Members
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        email:
+                          type: string
+                        role:
+                          $ref: "#/components/schemas/Role"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/orgs/{orgId}/ai/status:
+    get:
+      tags:
+        - AI
+      summary: AI status and prompt versions
+      description: Reports provider, whether it is the mock, and prompt versions.
+      security:
+        - bearerAuth: []
+      parameters:
+        - &a1
+          name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+        "400": &a2
+          description: Validation error
+        "401": &a3
+          description: Unauthenticated
+        "404": &a4
+          description: Not found / not a member
+        "429": &a5
+          description: Rate limited
+        "503": &a6
+          description: "AI_UNAVAILABLE or AI_DISABLED: core features unaffected"
+  /api/v1/orgs/{orgId}/ai/tools:
+    get:
+      tags:
+        - AI
+      summary: Tool catalog (MCP-style)
+      description: name, description, access (read/write), requiredPermission,
+        requiresApproval and JSON Schema for each tool.
+      security:
+        - bearerAuth: []
+      parameters:
+        - *a1
+      responses:
+        "200":
+          description: OK
+        "400": *a2
+        "401": *a3
+        "404": *a4
+        "429": *a5
+        "503": *a6
+  /api/v1/orgs/{orgId}/ai/reindex:
+    post:
+      tags:
+        - AI
+      summary: Re-embed workspace records
+      description: "Owner/project manager. Idempotent: unchanged chunks are skipped."
+      security:
+        - bearerAuth: []
+      parameters:
+        - *a1
+      responses:
+        "200":
+          description: OK
+        "400": *a2
+        "401": *a3
+        "404": *a4
+        "429": *a5
+        "503": *a6
+  /api/v1/orgs/{orgId}/ai/ask:
+    post:
+      tags:
+        - AI
+      summary: Ask a grounded question
+      description: "Send `Accept: text/event-stream` for progressive events (meta,
+        token, done); otherwise JSON. Answers always carry sources or a refusal.
+        Rate limited per user (AI_RATE_LIMIT_PER_MIN)."
+      security:
+        - bearerAuth: []
+      parameters:
+        - *a1
+      responses:
+        "200":
+          description: OK
+        "400": *a2
+        "401": *a3
+        "404": *a4
+        "429": *a5
+        "503": *a6
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - question
+              properties:
+                question:
+                  type: string
+                  minLength: 3
+                  maxLength: 500
+                projectId:
+                  type: string
+                  format: uuid
+              additionalProperties: false
+  /api/v1/orgs/{orgId}/ai/feedback:
+    post:
+      tags:
+        - AI
+      summary: Rate an answer / submit a correction
+      description: Only the requester may rate. 204 on success.
+      security:
+        - bearerAuth: []
+      parameters:
+        - *a1
+      responses:
+        "204":
+          description: OK
+        "400": *a2
+        "401": *a3
+        "404": *a4
+        "429": *a5
+        "503": *a6
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - requestId
+                - rating
+              properties:
+                requestId:
+                  type: string
+                  format: uuid
+                rating:
+                  enum:
+                    - 1
+                    - -1
+                correction:
+                  type: string
+                  maxLength: 2000
+  /api/v1/orgs/{orgId}/ai/triage:
+    post:
+      tags:
+        - AI
+      summary: Suggest priority/labels (Python service)
+      description: "A suggestion with evidence and confidence; `generated: true` always."
+      security:
+        - bearerAuth: []
+      parameters:
+        - *a1
+      responses:
+        "200":
+          description: OK
+        "400": *a2
+        "401": *a3
+        "404": *a4
+        "429": *a5
+        "503": *a6
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+  /api/v1/orgs/{orgId}/ai/agent/runs:
+    post:
+      tags:
+        - AI
+      summary: Plan an agent run
+      description: Model proposes tool calls; they are validated (allowlist, schema,
+        same project, caller permissions). Write steps wait for approval. Unsafe
+        proposals end `escalated` with nothing executed.
+      security:
+        - bearerAuth: []
+      parameters:
+        - *a1
+      responses:
+        "201":
+          description: OK
+        "400": *a2
+        "401": *a3
+        "404": *a4
+        "429": *a5
+        "503": *a6
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - goal
+                - projectId
+              properties:
+                goal:
+                  type: string
+                  maxLength: 1000
+                projectId:
+                  type: string
+                  format: uuid
+  /api/v1/orgs/{orgId}/ai/agent/runs/{runId}:
+    get:
+      tags:
+        - AI
+      summary: Get an agent run
+      description: Creator, owner and project managers only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - *a1
+        - &a7
+          name: runId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+        "400": *a2
+        "401": *a3
+        "404": *a4
+        "429": *a5
+        "503": *a6
+  /api/v1/orgs/{orgId}/ai/agent/runs/{runId}/approve:
+    post:
+      tags:
+        - AI
+      summary: Approve and execute
+      description: "Human approval. Idempotent: each step runs exactly once, retries
+        return the completed run."
+      security:
+        - bearerAuth: []
+      parameters:
+        - *a1
+        - *a7
+      responses:
+        "200":
+          description: OK
+        "400": *a2
+        "401": *a3
+        "404": *a4
+        "429": *a5
+        "503": *a6
+  /api/v1/orgs/{orgId}/ai/agent/runs/{runId}/reject:
+    post:
+      tags:
+        - AI
+      summary: Reject a plan
+      description: Only while awaiting approval.
+      security:
+        - bearerAuth: []
+      parameters:
+        - *a1
+        - *a7
+      responses:
+        "200":
+          description: OK
+        "400": *a2
+        "401": *a3
+        "404": *a4
+        "429": *a5
+        "503": *a6
+  /api/v1/orgs/{orgId}/agents:
+    get:
+      tags:
+        - Agents
+      summary: List agents
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+    post:
+      tags:
+        - Agents
+      summary: Create agent (tool allowlist, limits, workflow steps)
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: {}
+                toolIds: {}
+                maxSteps: {}
+                runBudgetCents: {}
+                workflow: {}
+  /api/v1/orgs/{orgId}/agents/{id}:
+    get:
+      tags:
+        - Agents
+      summary: Get agent
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+    patch:
+      tags:
+        - Agents
+      summary: "Update agent (optimistic lock: version)"
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+        "409":
+          description: Version conflict
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version: {}
+    delete:
+      tags:
+        - Agents
+      summary: Soft-delete agent
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+  /api/v1/orgs/{orgId}/agents/{id}/prompts:
+    get:
+      tags:
+        - Prompts
+      summary: List prompt versions
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+    post:
+      tags:
+        - Prompts
+      summary: Create prompt version (draft)
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                systemPrompt: {}
+                changeNote: {}
+  /api/v1/orgs/{orgId}/prompts/{pid}/approve:
+    post:
+      tags:
+        - Prompts
+      summary: Approve prompt (different reviewer if behaviour-changing)
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: pid
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+        "409":
+          description: Invalid transition
+  /api/v1/orgs/{orgId}/prompts/{pid}/activate:
+    post:
+      tags:
+        - Prompts
+      summary: Activate approved prompt
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: pid
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+        "409":
+          description: Invalid transition
+  /api/v1/orgs/{orgId}/tools:
+    get:
+      tags:
+        - Tools
+      summary: List tools + builtin handler schemas
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+    post:
+      tags:
+        - Tools
+      summary: Register tool (builtin handler only)
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: {}
+                handler: {}
+                secretName: {}
+  /api/v1/orgs/{orgId}/tools/{id}:
+    patch:
+      tags:
+        - Tools
+      summary: Update tool / version its input schema
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version: {}
+                inputSchema: {}
+                enabled: {}
+  /api/v1/orgs/{orgId}/secrets:
+    get:
+      tags:
+        - Security
+      summary: List secret names (values never returned)
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+    put:
+      tags:
+        - Security
+      summary: Write encrypted secret
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: {}
+                value: {}
+  /api/v1/orgs/{orgId}/secrets/{name}:
+    delete:
+      tags:
+        - Security
+      summary: Delete secret
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+  /api/v1/orgs/{orgId}/api-keys:
+    get:
+      tags:
+        - Security
+      summary: List API keys
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+    post:
+      tags:
+        - Security
+      summary: Create scoped API key (shown once)
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: {}
+                scopes: {}
+  /api/v1/orgs/{orgId}/api-keys/{id}:
+    delete:
+      tags:
+        - Security
+      summary: Revoke API key
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+  /api/v1/orgs/{orgId}/knowledge:
+    get:
+      tags:
+        - Knowledge
+      summary: List knowledge sources
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+    post:
+      tags:
+        - Knowledge
+      summary: Upload + ingest document (txt/md/csv/json)
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+        "422":
+          description: Invalid document
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: {}
+                filename: {}
+                mimeType: {}
+                content: {}
+                accessScope: {}
+  /api/v1/orgs/{orgId}/knowledge/{id}:
+    get:
+      tags:
+        - Knowledge
+      summary: Get knowledge source
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+    delete:
+      tags:
+        - Knowledge
+      summary: Soft-delete source + chunks
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+  /api/v1/orgs/{orgId}/knowledge/{id}/reindex:
+    post:
+      tags:
+        - Knowledge
+      summary: Re-index (repeatable)
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+  /api/v1/orgs/{orgId}/retrieval/search:
+    post:
+      tags:
+        - Knowledge
+      summary: Tenant/role/lifecycle-filtered retrieval
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                query: {}
+                limit: {}
+  /api/v1/orgs/{orgId}/executions:
+    get:
+      tags:
+        - Executions
+      summary: List executions
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+    post:
+      tags:
+        - Executions
+      summary: Run agent (Idempotency-Key header supported)
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                agentId: {}
+                input: {}
+  /api/v1/orgs/{orgId}/executions/{id}:
+    get:
+      tags:
+        - Executions
+      summary: Execution with trace + approvals
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+  /api/v1/orgs/{orgId}/executions/{id}/cancel:
+    post:
+      tags:
+        - Executions
+      summary: Cancel execution
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+        "409":
+          description: Already finished
+  /api/v1/orgs/{orgId}/approvals:
+    get:
+      tags:
+        - Approvals
+      summary: List approvals
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+  /api/v1/orgs/{orgId}/approvals/{id}/decide:
+    post:
+      tags:
+        - Approvals
+      summary: Approve/reject paused tool call
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+        "409":
+          description: Already decided
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                decision: {}
+                reason: {}
+  /api/v1/orgs/{orgId}/usage:
+    get:
+      tags:
+        - Usage
+      summary: Usage dashboard data
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+  /api/v1/orgs/{orgId}/subscription:
+    get:
+      tags:
+        - Usage
+      summary: Subscription (SIMULATED billing)
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+    put:
+      tags:
+        - Usage
+      summary: Change plan
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+        "409":
+          description: Conflict
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                plan: {}
+                version: {}
+  /api/v1/orgs/{orgId}/subscription/reset-period:
+    post:
+      tags:
+        - Usage
+      summary: Simulate new billing period
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+  /api/v1/agent-api/executions:
+    post:
+      tags:
+        - Agent API
+      summary: Run agent with X-API-Key (scope executions:run)
+      parameters: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "401":
+          description: Bad key
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                agentId: {}
+                input: {}
+  /api/v1/agent-api/executions/{id}:
+    get:
+      tags:
+        - Agent API
+      summary: Get execution with X-API-Key (scope executions:read)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Validation error
+        "401":
+          description: Bad key
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: 15-minute access token from /auth/login. Refresh with /auth/refresh.
+  schemas:
+    Role:
+      enum:
+        - owner
+        - project_manager
+        - member
+        - auditor
+    TaskStatus:
+      enum:
+        - todo
+        - in_progress
+        - in_review
+        - blocked
+        - done
+        - cancelled
+    Priority:
+      enum:
+        - low
+        - medium
+        - high
+        - urgent
+    PageMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details: {}
+            requestId:
+              type: string
+    SignupRequest:
+      type: object
+      required:
+        - email
+        - password
+        - name
+        - orgName
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 10
+          maxLength: 128
+        name:
+          type: string
+        orgName:
+          type: string
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    RefreshRequest:
+      type: object
+      required:
+        - refreshToken
+      properties:
+        refreshToken:
+          type: string
+    Tokens:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresIn:
+          type: integer
+          example: 900
+    AuthResult:
+      allOf:
+        - $ref: "#/components/schemas/Tokens"
+        - type: object
+          properties:
+            user:
+              type: object
+            organization:
+              type: object
+            memberships:
+              type: array
+              items:
+                type: object
+    Me:
+      type: object
+      properties:
+        user:
+          type: object
+        isPlatformAdmin:
+          type: boolean
+        memberships:
+          type: array
+          items:
+            type: object
+            properties:
+              org_id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              slug:
+                type: string
+              role:
+                $ref: "#/components/schemas/Role"
+    Project:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        key:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+        manager_id:
+          type: string
+          format: uuid
+        start_date:
+          type: string
+        due_date:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    ProjectCreate:
+      type: object
+      required:
+        - key
+        - name
+      properties:
+        key:
+          type: string
+          pattern: ^[A-Z][A-Z0-9]{1,9}$
+        name:
+          type: string
+        description:
+          type: string
+        managerId:
+          type: string
+          format: uuid
+        startDate:
+          type: string
+          format: date
+        dueDate:
+          type: string
+          format: date
+    Milestone:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        due_date:
+          type: string
+        completed_at:
+          type: string
+          nullable: true
+        task_count:
+          type: integer
+        done_count:
+          type: integer
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        project_id:
+          type: string
+          format: uuid
+        parent_task_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          $ref: "#/components/schemas/TaskStatus"
+        priority:
+          $ref: "#/components/schemas/Priority"
+        assignee_id:
+          type: string
+          format: uuid
+        due_date:
+          type: string
+        version:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    TaskCreate:
+      type: object
+      required:
+        - projectId
+        - title
+      properties:
+        projectId:
+          type: string
+          format: uuid
+        milestoneId:
+          type: string
+          format: uuid
+        parentTaskId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          $ref: "#/components/schemas/Priority"
+        assigneeId:
+          type: string
+          format: uuid
+        dueDate:
+          type: string
+          format: date
+    TaskUpdate:
+      type: object
+      required:
+        - version
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          $ref: "#/components/schemas/TaskStatus"
+        priority:
+          $ref: "#/components/schemas/Priority"
+        assigneeId:
+          type: string
+          format: uuid
+          nullable: true
+        dueDate:
+          type: string
+          format: date
+          nullable: true
+        milestoneId:
+          type: string
+          format: uuid
+          nullable: true
+    AttachmentMeta:
+      type: object
+      required:
+        - filename
+        - contentType
+        - sizeBytes
+      properties:
+        filename:
+          type: string
+        contentType:
+          type: string
+          example: application/pdf
+        sizeBytes:
+          type: integer
+          maximum: 26214400
+    WorkflowRule:
+      type: object
+      required:
+        - projectId
+        - name
+        - trigger
+        - actions
+      properties:
+        projectId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        trigger:
+          enum:
+            - task.created
+            - task.status_changed
+            - task.assigned
+        conditions:
+          type: object
+          properties:
+            toStatus:
+              $ref: "#/components/schemas/TaskStatus"
+            priority:
+              $ref: "#/components/schemas/Priority"
+        actions:
+          type: array
+          maxItems: 5
+          items:
+            oneOf:
+              - type: object
+                properties:
+                  type:
+                    enum:
+                      - notify
+                  userId:
+                    type: string
+                    format: uuid
+              - type: object
+                properties:
+                  type:
+                    enum:
+                      - set_priority
+                  priority:
+                    $ref: "#/components/schemas/Priority"
+        enabled:
+          type: boolean
+    WebhookEvent:
+      type: object
+      required:
+        - id
+        - orgId
+        - taskId
+        - type
+      properties:
+        id:
+          type: string
+        orgId:
+          type: string
+          format: uuid
+        taskId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          example: ci.build_passed
+        data:
+          type: object
+    WebhookAck:
+      type: object
+      properties:
+        received:
+          type: boolean
+        duplicate:
+          type: boolean
+  parameters:
+    orgId:
+      name: orgId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Non-members get 404 (existence is not leaked).
+    projectId:
+      name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    taskId:
+      name: taskId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    teamId:
+      name: teamId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    uuidId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    intId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+  responses:
+    ValidationError:
+      description: Validation failed
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error:
+              code: VALIDATION_ERROR
+              message: Invalid request
+              requestId: 3f1c2d1e-5a0b-4c43-9a43-0f2f6f3a9b11
+              details:
+                - path: email
+                  message: Invalid email
+    Unauthenticated:
+      description: Missing/invalid/expired token
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error:
+              code: UNAUTHENTICATED
+              message: Authentication required
+              requestId: 3f1c2d1e-5a0b-4c43-9a43-0f2f6f3a9b11
+    Forbidden:
+      description: Role lacks permission
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error:
+              code: FORBIDDEN
+              message: You do not have permission to perform this action
+              requestId: 3f1c2d1e-5a0b-4c43-9a43-0f2f6f3a9b11
+    NotFound:
+      description: Not found (or belongs to another organization)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error:
+              code: NOT_FOUND
+              message: Resource not found
+              requestId: 3f1c2d1e-5a0b-4c43-9a43-0f2f6f3a9b11
+    RateLimited:
+      description: Too many attempts (20/min per IP on auth endpoints)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error:
+              code: RATE_LIMITED
+              message: Too many attempts, try again later
+              requestId: 3f1c2d1e-5a0b-4c43-9a43-0f2f6f3a9b11
+    VersionConflict:
+      description: "Stale version: the task changed since you read it. details.current
+        holds the latest task."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error:
+              code: VERSION_CONFLICT
+              message: This task was modified by someone else. Reload and re-apply your
+                changes.
+              requestId: 3f1c2d1e-5a0b-4c43-9a43-0f2f6f3a9b11
+              details:
+                currentVersion: 4

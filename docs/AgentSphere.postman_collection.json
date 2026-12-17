@@ -1,0 +1,3038 @@
+{
+ "info": {
+  "name": "AgentSphere API",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://localhost:4000"
+  },
+  {
+   "key": "token",
+   "value": ""
+  },
+  {
+   "key": "orgId",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "GET /health",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/health",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "health"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /ready",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/ready",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "ready"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /metrics",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/metrics",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "metrics"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/auth/signup",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/auth/signup",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "auth",
+      "signup"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/auth/login",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/auth/login",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "auth",
+      "login"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/auth/refresh",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/auth/refresh",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "auth",
+      "refresh"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/auth/logout",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/auth/logout",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "auth",
+      "logout"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/auth/me",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/auth/me",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "auth",
+      "me"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/invitations/accept",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/invitations/accept",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "invitations",
+      "accept"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/webhooks/inbound",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/webhooks/inbound",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "webhooks",
+      "inbound"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/admin/overview",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/admin/overview",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "admin",
+      "overview"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/admin/organizations",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/admin/organizations",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "admin",
+      "organizations"
+     ]
+    }
+   }
+  },
+  {
+   "name": "PATCH /api/v1/admin/users/{id}/active",
+   "request": {
+    "method": "PATCH",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/admin/users/{{id}}/active",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "admin",
+      "users",
+      "{{id}}",
+      "active"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/admin/failed-jobs",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/admin/failed-jobs",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "admin",
+      "failed-jobs"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/admin/failed-jobs/{id}/replay",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/admin/failed-jobs/{{id}}/replay",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "admin",
+      "failed-jobs",
+      "{{id}}",
+      "replay"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/projects",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/projects",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "projects"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/projects",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/projects",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "projects"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/projects/{projectId}",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/projects/{{projectId}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "projects",
+      "{{projectId}}"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/projects/{projectId}/milestones",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/projects/{{projectId}}/milestones",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "projects",
+      "{{projectId}}",
+      "milestones"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/projects/{projectId}/milestones",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/projects/{{projectId}}/milestones",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "projects",
+      "{{projectId}}",
+      "milestones"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/milestones/{id}/complete",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/milestones/{{id}}/complete",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "milestones",
+      "{{id}}",
+      "complete"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/tasks",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/tasks",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "tasks"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/tasks",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/tasks",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "tasks"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/tasks/{taskId}",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/tasks/{{taskId}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "tasks",
+      "{{taskId}}"
+     ]
+    }
+   }
+  },
+  {
+   "name": "PATCH /api/v1/orgs/{orgId}/tasks/{taskId}",
+   "request": {
+    "method": "PATCH",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/tasks/{{taskId}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "tasks",
+      "{{taskId}}"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/tasks/{taskId}/activity",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/tasks/{{taskId}}/activity",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "tasks",
+      "{{taskId}}",
+      "activity"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/tasks/{taskId}/comments",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/tasks/{{taskId}}/comments",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "tasks",
+      "{{taskId}}",
+      "comments"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/tasks/{taskId}/comments",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/tasks/{{taskId}}/comments",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "tasks",
+      "{{taskId}}",
+      "comments"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/tasks/{taskId}/attachments/upload-url",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/tasks/{{taskId}}/attachments/upload-url",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "tasks",
+      "{{taskId}}",
+      "attachments",
+      "upload-url"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/tasks/{taskId}/attachments",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/tasks/{{taskId}}/attachments",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "tasks",
+      "{{taskId}}",
+      "attachments"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/tasks/{taskId}/attachments",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/tasks/{{taskId}}/attachments",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "tasks",
+      "{{taskId}}",
+      "attachments"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/attachments/{id}/download-url",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/attachments/{{id}}/download-url",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "attachments",
+      "{{id}}",
+      "download-url"
+     ]
+    }
+   }
+  },
+  {
+   "name": "DELETE /api/v1/orgs/{orgId}/attachments/{id}",
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/attachments/{{id}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "attachments",
+      "{{id}}"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/invitations",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/invitations",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "invitations"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/invitations",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/invitations",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "invitations"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "DELETE /api/v1/orgs/{orgId}/invitations/{id}",
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/invitations/{{id}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "invitations",
+      "{{id}}"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/teams",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/teams",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "teams"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/teams",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/teams",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "teams"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/teams/{teamId}/members",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/teams/{{teamId}}/members",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "teams",
+      "{{teamId}}",
+      "members"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "DELETE /api/v1/orgs/{orgId}/teams/{teamId}/members/{userId}",
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/teams/{{teamId}}/members/{{userId}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "teams",
+      "{{teamId}}",
+      "members",
+      "{{userId}}"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/notifications",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/notifications",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "notifications"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/notifications/{id}/read",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/notifications/{{id}}/read",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "notifications",
+      "{{id}}",
+      "read"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/audit-logs",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/audit-logs",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "audit-logs"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/analytics/{report}",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/analytics/{{report}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "analytics",
+      "{{report}}"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/workflow-rules",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/workflow-rules",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "workflow-rules"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/workflow-rules",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/workflow-rules",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "workflow-rules"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "PATCH /api/v1/orgs/{orgId}/workflow-rules/{id}",
+   "request": {
+    "method": "PATCH",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/workflow-rules/{{id}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "workflow-rules",
+      "{{id}}"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "DELETE /api/v1/orgs/{orgId}/workflow-rules/{id}",
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/workflow-rules/{{id}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "workflow-rules",
+      "{{id}}"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/events",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/events",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "events"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/calendar.ics",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/calendar.ics",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "calendar.ics"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/members",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/members",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "members"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/ai/status",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/ai/status",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "ai",
+      "status"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/ai/tools",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/ai/tools",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "ai",
+      "tools"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/ai/reindex",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/ai/reindex",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "ai",
+      "reindex"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/ai/ask",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/ai/ask",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "ai",
+      "ask"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/ai/feedback",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/ai/feedback",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "ai",
+      "feedback"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/ai/triage",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/ai/triage",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "ai",
+      "triage"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/ai/agent/runs",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/ai/agent/runs",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "ai",
+      "agent",
+      "runs"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/ai/agent/runs/{runId}",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/ai/agent/runs/{{runId}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "ai",
+      "agent",
+      "runs",
+      "{{runId}}"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/ai/agent/runs/{runId}/approve",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/ai/agent/runs/{{runId}}/approve",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "ai",
+      "agent",
+      "runs",
+      "{{runId}}",
+      "approve"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/ai/agent/runs/{runId}/reject",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/ai/agent/runs/{{runId}}/reject",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "ai",
+      "agent",
+      "runs",
+      "{{runId}}",
+      "reject"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/agents",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/agents",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "agents"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/agents",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/agents",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "agents"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/agents/{id}",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/agents/{{id}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "agents",
+      "{{id}}"
+     ]
+    }
+   }
+  },
+  {
+   "name": "PATCH /api/v1/orgs/{orgId}/agents/{id}",
+   "request": {
+    "method": "PATCH",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/agents/{{id}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "agents",
+      "{{id}}"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "DELETE /api/v1/orgs/{orgId}/agents/{id}",
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/agents/{{id}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "agents",
+      "{{id}}"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/agents/{id}/prompts",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/agents/{{id}}/prompts",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "agents",
+      "{{id}}",
+      "prompts"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/agents/{id}/prompts",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/agents/{{id}}/prompts",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "agents",
+      "{{id}}",
+      "prompts"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/prompts/{pid}/approve",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/prompts/{{pid}}/approve",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "prompts",
+      "{{pid}}",
+      "approve"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/prompts/{pid}/activate",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/prompts/{{pid}}/activate",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "prompts",
+      "{{pid}}",
+      "activate"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/tools",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/tools",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "tools"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/tools",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/tools",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "tools"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "PATCH /api/v1/orgs/{orgId}/tools/{id}",
+   "request": {
+    "method": "PATCH",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/tools/{{id}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "tools",
+      "{{id}}"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/secrets",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/secrets",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "secrets"
+     ]
+    }
+   }
+  },
+  {
+   "name": "PUT /api/v1/orgs/{orgId}/secrets",
+   "request": {
+    "method": "PUT",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/secrets",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "secrets"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "DELETE /api/v1/orgs/{orgId}/secrets/{name}",
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/secrets/{{name}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "secrets",
+      "{{name}}"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/api-keys",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/api-keys",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "api-keys"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/api-keys",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/api-keys",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "api-keys"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "DELETE /api/v1/orgs/{orgId}/api-keys/{id}",
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/api-keys/{{id}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "api-keys",
+      "{{id}}"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/knowledge",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/knowledge",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "knowledge"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/knowledge",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/knowledge",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "knowledge"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/knowledge/{id}",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/knowledge/{{id}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "knowledge",
+      "{{id}}"
+     ]
+    }
+   }
+  },
+  {
+   "name": "DELETE /api/v1/orgs/{orgId}/knowledge/{id}",
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/knowledge/{{id}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "knowledge",
+      "{{id}}"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/knowledge/{id}/reindex",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/knowledge/{{id}}/reindex",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "knowledge",
+      "{{id}}",
+      "reindex"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/retrieval/search",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/retrieval/search",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "retrieval",
+      "search"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/executions",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/executions",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "executions"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/executions",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/executions",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "executions"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/executions/{id}",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/executions/{{id}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "executions",
+      "{{id}}"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/executions/{id}/cancel",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/executions/{{id}}/cancel",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "executions",
+      "{{id}}",
+      "cancel"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/approvals",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/approvals",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "approvals"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/approvals/{id}/decide",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/approvals/{{id}}/decide",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "approvals",
+      "{{id}}",
+      "decide"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/usage",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/usage",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "usage"
+     ]
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/orgs/{orgId}/subscription",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/subscription",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "subscription"
+     ]
+    }
+   }
+  },
+  {
+   "name": "PUT /api/v1/orgs/{orgId}/subscription",
+   "request": {
+    "method": "PUT",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/subscription",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "subscription"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/orgs/{orgId}/subscription/reset-period",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/orgs/{{orgId}}/subscription/reset-period",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "orgs",
+      "{{orgId}}",
+      "subscription",
+      "reset-period"
+     ]
+    }
+   }
+  },
+  {
+   "name": "POST /api/v1/agent-api/executions",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/agent-api/executions",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "agent-api",
+      "executions"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   }
+  },
+  {
+   "name": "GET /api/v1/agent-api/executions/{id}",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/agent-api/executions/{{id}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "agent-api",
+      "executions",
+      "{{id}}"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+task_id,project_id,assignee_id,status,created_at,completed_at,due_date
+t1,p1,u1,done,2026-11-01T09:00:00Z,2026-11-03T09:00:00Z,2026-11-05
+t2,p1,u1,in_progress,2026-11-02T09:00:00Z,,2026-11-10
+t3,p1,u2,todo,2026-11-02T09:00:00Z,,2026-12-30
+t4,p2,u2,done,2026-11-10T09:00:00Z,2026-11-24T09:00:00Z,
+t5,p2,,blocked,2026-11-12T09:00:00Z,,2026-11-20
+t6,p2,u1,cancelled,2026-11-12T09:00:00Z,,
+bad1,p2,u1,done,2026-11-12T09:00:00Z,,
+bad2,p2,u1,weird,2026-11-12T09:00:00Z,,
+bad3,p2,u1,todo,not-a-date,,

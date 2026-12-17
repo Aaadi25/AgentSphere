@@ -1,0 +1,40 @@
+# Browser end-to-end tests: run manually (Actions tab > E2E > Run workflow). Not a merge gate, to keep CI green and fast.
+name: E2E
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: app, POSTGRES_PASSWORD: app_dev, POSTGRES_DB: app }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U app" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DATABASE_URL: postgres://app:app_dev@localhost:5432/app
+      REDIS_URL: redis://localhost:6379/2
+      JWT_ACCESS_SECRET: ci_only_secret_ci_only_secret_123456
+      WEBHOOK_SIGNING_SECRET: ci-webhook-secret-0123456789
+      S3_ENDPOINT: http://localhost:9000
+      CORS_ORIGIN: http://localhost:3000
+      APP_URL: http://localhost:3000
+      API_URL: http://localhost:4000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && node --import tsx src/db/migrate.ts
+        working-directory: api
+      - run: (node --import tsx src/server.ts &) ; (node --import tsx src/worker.ts &)
+        working-directory: api
+      - run: npm ci && npx playwright install --with-deps chromium && npm run build
+        working-directory: web
+      - run: |
+          (npx next start -p 3000 &) ; npx wait-on -t 60000 http://localhost:3000/login http://localhost:4000/ready
+          npx playwright test
+        working-directory: web

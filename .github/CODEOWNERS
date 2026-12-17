@@ -1,0 +1,5 @@
+# Replace @your-github-user with real handles before enabling "Require review from Code Owners".
+*                      @your-github-user
+/api/migrations/       @your-github-user
+/infra/                @your-github-user
+/.github/              @your-github-user

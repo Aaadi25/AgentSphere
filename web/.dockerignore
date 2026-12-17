@@ -1,0 +1,10 @@
+node_modules
+.next
+test
+e2e
+coverage
+.env
+.env.*
+!.env.example
+test-results
+playwright-report

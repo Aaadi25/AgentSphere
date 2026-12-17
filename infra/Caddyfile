@@ -1,0 +1,16 @@
+# Automatic HTTPS (Let's Encrypt) for {$DOMAIN}. DNS A/AAAA record must point at this server first.
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	# Raw API is exposed only for third-party webhooks, health checks and API docs; the browser uses the web BFF.
+	@api path /api/v1/webhooks/* /api/docs* /health /ready
+	handle @api { reverse_proxy api:4000 }
+	# /metrics is intentionally NOT routed publicly; scrape it from inside the Docker network.
+	handle { reverse_proxy web:3000 }
+	log { output stdout; format json }
+}

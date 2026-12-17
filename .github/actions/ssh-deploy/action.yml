@@ -1,0 +1,26 @@
+name: ssh-deploy
+description: Pull a tagged image set on the server, restart, verify /ready, and roll back automatically on failure.
+inputs:
+  host: { required: true }
+  user: { required: true }
+  key: { required: true }
+  tag: { required: true }
+  url: { required: true }
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env: { HOST: "${{ inputs.host }}", USER_: "${{ inputs.user }}", KEY: "${{ inputs.key }}", TAG: "${{ inputs.tag }}", URL: "${{ inputs.url }}" }
+      run: |
+        set -euo pipefail
+        install -m 600 /dev/null key && printf '%s\n' "$KEY" > key
+        SSH="ssh -i key -o StrictHostKeyChecking=accept-new $USER_@$HOST"
+        $SSH "cd /opt/app && cp .image_tag .image_tag.prev 2>/dev/null || true && sed -i \"s/^IMAGE_TAG=.*/IMAGE_TAG=$TAG/\" .env.prod && echo $TAG > .image_tag \
+          && docker compose -f docker-compose.prod.yml --env-file .env.prod pull && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --remove-orphans"
+        for i in $(seq 1 30); do curl -fsS "$URL/ready" >/dev/null && ok=1 && break; sleep 5; done
+        if [ "${ok:-0}" != 1 ]; then
+          echo "::error::readiness check failed — rolling back"
+          $SSH 'cd /opt/app && PREV=$(cat .image_tag.prev) && sed -i "s/^IMAGE_TAG=.*/IMAGE_TAG=$PREV/" .env.prod && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d'
+          exit 1
+        fi
+        rm -f key

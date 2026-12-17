@@ -1,0 +1,7 @@
+__pycache__
+.pytest_cache
+.coverage
+tests
+venv
+.env
+sample_data
